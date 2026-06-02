@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERCS Risk Assessment Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #f9f9f9;
+  --card:       #ffffff;
+  --blue-dark:  #014d82;
+  --blue-mid:   #0268b0;
+  --blue-light: #e8f4fd;
+  --orange:     #e3751f;
+  --orange-h:   #c96518;
+  --amber:      #f5a623;
+  --amber-bg:   #fef3e2;
+  --text:       #212529;
+  --text-light: #888888;
+  --border:     #e0e0e0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Assistant',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;}
+
+header{background:var(--blue-dark);color:#fff;padding:36px 24px 28px;text-align:center;border-bottom:5px solid var(--amber);}
+header h1{font-size:clamp(1.4rem,4vw,2.1rem);font-weight:700;margin-bottom:6px;}
+header .sub{font-size:.95rem;opacity:.8;}
+header .reg{font-size:.75rem;opacity:.5;margin-top:3px;}
+
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px;}
+
+.progress{display:flex;margin:22px 0 4px;border-radius:8px;overflow:hidden;border:2px solid var(--border);}
+.ps{flex:1;text-align:center;padding:9px 4px;font-size:.78rem;font-weight:600;color:var(--text-light);background:#fff;border-right:1px solid var(--border);transition:all .25s;}
+.ps:last-child{border-right:none;}
+.ps.active{background:var(--blue-dark);color:#fff;}
+.ps.done{background:var(--amber-bg);color:var(--orange);}
+
+.card{background:var(--card);border-radius:12px;padding:26px;margin-bottom:18px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.05);display:none;}
+.card.active{display:block;}
+
+.step-hdr{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:13px;border-bottom:2px solid var(--amber-bg);}
+.snum{background:var(--orange);color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;flex-shrink:0;}
+.stitle{font-size:1.15rem;font-weight:700;color:var(--blue-dark);}
+
+label{display:block;font-weight:600;margin-bottom:5px;font-size:.93rem;}
+.hint{font-size:.8rem;color:var(--text-light);margin-bottom:9px;}
+select,textarea,input[type=text]{width:100%;padding:9px 12px;border:2px solid var(--border);border-radius:8px;font-family:'Assistant',sans-serif;font-size:.97rem;color:var(--text);background:#fff;transition:border-color .2s;margin-bottom:14px;}
+select:focus,textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue-mid);}
+textarea{min-height:85px;resize:vertical;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:560px){.two-col{grid-template-columns:1fr;}}
+
+.btn{padding:10px 24px;border:none;border-radius:8px;font-family:'Assistant',sans-serif;font-size:.97rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-p{background:var(--orange);color:#fff;}
+.btn-p:hover{background:var(--orange-h);transform:translateY(-1px);box-shadow:0 4px 12px rgba(227,117,31,.35);}
+.btn-g{background:#fff;color:var(--blue-dark);border:2px solid var(--blue-dark);}
+.btn-g:hover{background:var(--blue-light);}
+.btn-rtl-tog{padding:4px 11px;font-size:.8rem;background:var(--blue-light);color:var(--blue-dark);border:1px solid var(--blue-mid);border-radius:6px;cursor:pointer;font-family:'Assistant',sans-serif;font-weight:600;white-space:nowrap;}
+.btn-rtl-tog:hover{background:var(--blue-dark);color:#fff;}
+.btn-row{display:flex;gap:11px;margin-top:8px;flex-wrap:wrap;}
+
+.sug-box{background:var(--amber-bg);border-left:4px solid var(--amber);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:13px;font-size:.9rem;}
+.sug-box strong{color:var(--orange);}
+.info-box{background:var(--blue-light);border-left:4px solid var(--blue-mid);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:13px;font-size:.85rem;color:var(--blue-dark);}
+
+.b-item{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg);transition:border-color .2s;}
+.b-item:hover{border-color:var(--amber);}
+.b-item.na-forced{opacity:.42;}
+.b-num{background:var(--blue-dark);color:#fff;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.78rem;flex-shrink:0;margin-top:2px;}
+.b-info{flex:1;}
+.b-name{font-weight:600;font-size:.9rem;}
+.b-meta{font-size:.75rem;color:var(--text-light);margin-top:2px;}
+.b-sel{width:170px;margin-bottom:0;font-size:.87rem;flex-shrink:0;}
+
+.hero{background:var(--blue-dark);color:#fff;border-radius:12px;padding:26px;text-align:center;margin-bottom:16px;}
+.hero .lbl{font-size:.82rem;opacity:.6;margin-bottom:3px;}
+.ercs-code{font-size:3.8rem;font-weight:700;line-height:1;margin-bottom:9px;letter-spacing:2px;}
+.rbadge{display:inline-block;padding:4px 20px;border-radius:20px;font-weight:700;font-size:.97rem;margin-bottom:9px;}
+/* risk badge classes — also used by matrix cells (ch/ce/cl/cn) */
+.rh,.ch{background:#dc2626;color:#fff;} .re,.ce{background:#f59e0b;color:#fff;}
+.rl,.cl{background:#16a34a;color:#fff;} .rn,.cn{background:#e2e8f0;color:#64748b;font-style:italic;font-size:.7rem;}
+.nval{font-size:.82rem;opacity:.6;}
+
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:500px){.kpi-row{grid-template-columns:1fr 1fr;}}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:8px;padding:13px;text-align:center;}
+.k-lbl{font-size:.7rem;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.k-val{font-size:1.6rem;font-weight:700;color:var(--blue-dark);}
+.k-sub{font-size:.75rem;color:var(--text-light);}
+
+.sum-tbl{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:.88rem;}
+.sum-tbl th,.sum-tbl td{padding:8px 11px;border-bottom:1px solid var(--border);text-align:left;}
+.sum-tbl th{background:var(--blue-light);color:var(--blue-dark);font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.4px;}
+.sum-tbl tfoot td{background:var(--amber-bg);font-weight:700;color:var(--blue-dark);}
+.tok{background:#dcfce7;color:#166534;padding:1px 7px;border-radius:4px;font-size:.78rem;}
+.tno{background:#fee2e2;color:#991b1b;padding:1px 7px;border-radius:4px;font-size:.78rem;}
+
+.mx-wrap{overflow-x:auto;margin-top:5px;}
+.mx{border-collapse:collapse;font-size:.76rem;font-weight:600;min-width:460px;}
+.mx th,.mx td{border:1px solid #bbb;padding:5px 6px;text-align:center;min-width:38px;}
+.mx .sc{background:var(--blue-light);color:var(--blue-dark);font-weight:700;}
+.mx thead th{background:var(--blue-dark);color:#fff;}
+.cx{outline:4px solid #1e3a8a;outline-offset:-2px;box-shadow:0 0 0 2px #fff,0 0 0 5px #1e3a8a;position:relative;z-index:1;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:.8rem;}
+.legend span{display:flex;align-items:center;gap:5px;}
+.ld{width:13px;height:13px;border-radius:3px;display:inline-block;flex-shrink:0;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>European Safety Risk Classification Scheme</h1>
+  <p class="sub">ERCS Occurrence Assessment Tool</p>
+  <p class="reg">Commission Delegated Regulation (EU) 2020/2034 · Effective 1 January 2021</p>
+</header>
+
+<div class="wrap">
+
+  <div class="progress">
+    <div class="ps active" id="pr1">1 · Classification</div>
+    <div class="ps" id="pr2">2 · Severity</div>
+    <div class="ps" id="pr3">3 · Barriers</div>
+    <div class="ps" id="pr4">4 · Results</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="card active" id="s1">
+    <div class="step-hdr"><span class="snum">1</span><span class="stitle">Occurrence Classification</span></div>
+    <label for="evt-num">Event Number</label>
+    <p class="hint">Reference number or identifier for this occurrence (optional).</p>
+    <input type="text" id="evt-num" placeholder="e.g. OCC-2024-001">
+    <div class="two-col">
+      <div>
+        <label for="key-risk">Key Risk Area</label>
+        <p class="hint">Primary EASA risk category for this occurrence.</p>
+        <select id="key-risk"><option value="">Select…</option></select>
+      </div>
+      <div>
+        <label for="aircraft-cat">Aircraft Category</label>
+        <p class="hint">Determines the potential scale of fatalities.</p>
+        <select id="aircraft-cat"><option value="">Select…</option></select>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+      <label for="occ-desc" style="margin-bottom:0">Describe the Safety Occurrence</label>
+      <button class="btn-rtl-tog" id="btn-rtl" type="button">RTL ⇄</button>
+    </div>
+    <textarea id="occ-desc" placeholder="Describe what happened, where, which barriers were challenged…"></textarea>
+    <div class="btn-row"><button class="btn btn-p" id="btn1">Next: Severity →</button></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="s2">
+    <div class="step-hdr"><span class="snum">2</span><span class="stitle">Severity Assessment</span></div>
+    <div class="sug-box" id="sev-sug"></div>
+    <label for="sev-sel">Severity Score</label>
+    <p class="hint">Worst likely accident outcome if this occurrence had fully escalated. Override if circumstances warrant.</p>
+    <select id="sev-sel"></select>
+    <div class="info-box" id="sev-desc"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" id="back2">← Back</button>
+      <button class="btn btn-p" id="btn2">Next: Barriers →</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="s3">
+    <div class="step-hdr"><span class="snum">3</span><span class="stitle">Safety Barrier Evaluation</span></div>
+    <div class="info-box">
+      Score each barrier. <strong>Stopped</strong>, <strong>Remaining Known</strong>, and <strong>Remaining Assumed</strong>
+      contribute to the weight sum. <strong>Failed</strong> and <strong>Not Applicable</strong> are excluded — they could not have prevented the accident.
+    </div>
+    <div id="barriers-form"></div>
+    <div class="btn-row">
+      <button class="btn btn-g" id="back3">← Back</button>
+      <button class="btn btn-p" id="btn3">Calculate ERCS Score →</button>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card" id="s4">
+    <div class="step-hdr"><span class="snum">4</span><span class="stitle">Risk Assessment Results</span></div>
+    <div class="hero" id="r-hero"></div>
+    <div class="kpi-row" id="r-kpi"></div>
+    <h3 style="margin-bottom:9px;color:var(--blue-dark);">Barrier Assessment Summary</h3>
+    <table class="sum-tbl">
+      <thead><tr><th>#</th><th>Barrier</th><th>Status</th><th style="text-align:right">Weight</th></tr></thead>
+      <tbody id="r-tbody"></tbody>
+      <tfoot id="r-tfoot"></tfoot>
+    </table>
+    <h3 style="margin-bottom:5px;color:var(--blue-dark);">ERCS Risk Matrix</h3>
+    <p class="hint">Score 9 (left) = many barriers remaining. Score 0 (right) = no barriers remaining. Your score is highlighted.</p>
+    <div class="mx-wrap"><table class="mx" id="r-mx"></table></div>
+    <div class="legend">
+      <span><span class="ld" style="background:#dc2626"></span>High Risk</span>
+      <span><span class="ld" style="background:#f59e0b"></span>Elevated Risk</span>
+      <span><span class="ld" style="background:#16a34a"></span>Low Risk</span>
+    </div>
+    <div class="btn-row" style="justify-content:center;margin-top:20px;">
+      <button class="btn btn-g" id="back4">← Back</button>
+      <button class="btn btn-g" id="btn-restart">↺ New Assessment</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// ── DATA (EU 2020/2034) ──────────────────────────────────────────────────────
+
+const SEV = {
+  X:{label:'X — Extreme',       short:'Extreme',        desc:'Extreme catastrophic accident: 100+ potential fatalities (large aircraft, or any aircraft in a high-risk or heavily-populated area).'},
+  S:{label:'S — Significant',   short:'Significant',    desc:'Significant accident: 20–100 potential fatalities (medium certified aircraft or equivalent cargo).'},
+  M:{label:'M — Major',         short:'Major',          desc:'Major accident: 2–19 potential fatalities, life-changing injuries, or destruction of the aircraft.'},
+  I:{label:'I — Individual',    short:'Individual',     desc:'Single fatality, life-changing injury, or substantial aircraft damage.'},
+  E:{label:'E — Minor',         short:'Minor',          desc:'Minor or serious injury (not life-changing), or minor aircraft damage.'},
+  A:{label:'A — No Implication',short:'No Implication', desc:'No likelihood of an accident. No implication to safety.'}
+};
+
+const AREA_SEV = {
+  airborne:  ['X','S','M','I'],
+  upset:     ['X','S','M','I'],
+  runway:    ['X','S','M','I','E'],
+  excursion: ['S','M','I','E'],
+  fire:      ['X','S','M','I'],
+  ground:    ['M','I','E'],
+  obstacle:  ['X','S','M','I'],
+  terrain:   ['X','S','M','I'],
+  injuries:  ['S','M','I','E'],
+  security:  ['X','S','M','I','E']
+};
+
+// Single source of truth for risk area labels (drives both the select and display strings)
+const AREA_LBL = {
+  airborne: 'Airborne Collision',
+  upset:    'Aircraft Upset',
+  runway:   'Collision on Runway',
+  excursion:'Excursion',
+  fire:     'Fire, Smoke and Pressurization',
+  ground:   'Ground Damage',
+  obstacle: 'Obstacle Collision in Flight',
+  terrain:  'Terrain Collision',
+  injuries: 'Other Injuries',
+  security: 'Security'
+};
+
+// Single source of truth for aircraft categories (drives select + severity suggestion)
+const AC = {
+  large:     {base:'X', lbl:'Large aircraft (100+ pax)'},
+  'large-hr':{base:'X', lbl:'Any aircraft — high-risk / populated area'},
+  medium:    {base:'S', lbl:'Medium aircraft (20–100 pax)'},
+  small:     {base:'M', lbl:'Small aircraft (up to 19 pax)'},
+  'non-easa':{base:'I', lbl:'Non-EASA certified (single occupant)'},
+  personal:  {base:'E', lbl:'Personal injury only (0 fatalities possible)'}
+};
+
+const LOW_ENERGY = new Set(['ground','excursion','injuries']);
+
+const BARRIERS = [
+  {id:1,n:'Aircraft, equipment and infrastructure design',     d:'Maintenance, correction, operation support and prevention of technical-factor problems.',                              w:5,lo:false},
+  {id:2,n:'Tactical planning',                                d:'Organisational and individual planning prior to flight that reduces causes and contributors to accidents.',             w:2,lo:false},
+  {id:3,n:'Regulations, procedures and processes',            d:'Effective, understandable and available regulations and processes complied with (excluding recovery procedures).',     w:3,lo:false},
+  {id:4,n:'Situational awareness and action',                 d:'Human vigilance for operational threats; identification of hazards and effective preventive action.',                  w:2,lo:false},
+  {id:5,n:'Warning systems operation and compliance',         d:'Warning systems that are fit for purpose, functioning, operational, and complied with.',                               w:3,lo:false},
+  {id:6,n:'Late recovery from potential accident',            d:'Last-resort action taken to recover from a potential accident situation.',                                             w:1,lo:false},
+  {id:7,n:'Protections (intangible barriers / providence)',   d:'Intangible barriers or providence that mitigate or prevent escalation of the occurrence.',                            w:1,lo:false},
+  {id:8,n:'Low energy occurrence',                            d:'Same as Protections. Applicable only to Ground Damage, Excursions, and Other Injuries. Not Applicable for all others.',w:1,lo:true}
+];
+
+const BSTATUS = [
+  {v:'remaining-known',   l:'Remaining Known',   c:true},
+  {v:'remaining-assumed', l:'Remaining Assumed',  c:true},
+  {v:'stopped',           l:'Stopped',            c:true},
+  {v:'failed',            l:'Failed',             c:false},
+  {v:'na',                l:'Not Applicable',     c:false}
+];
+
+// Pre-built lookups — avoid repeated .find() calls in loops
+const BSTATUS_MAP  = Object.fromEntries(BSTATUS.map(o=>[o.v, o]));
+const BARRIERS_MAP = Object.fromEntries(BARRIERS.map(b=>[b.id, b]));
+function isCountedStatus(v){ return !!BSTATUS_MAP[v]?.c; }
+
+// Numerical equivalent: BASE[sev] / 10^barrierScore  (matches PDF table exactly)
+const NUM_BASE = {X:1e6, S:5e5, M:1e5, I:1e4, E:1e3};
+function numVal(sev,bs){ return NUM_BASE[sev] !== undefined ? NUM_BASE[sev] / Math.pow(10,bs) : undefined; }
+
+// Risk classification per PDF "Building an ERC"
+const HIGH = new Set(['X0','X1','X2','S0','S1','M0','M1','I0']);
+const ELEV = new Set(['X3','X4','S3','S4','M2','M3','I1','I2','E0','E1']);
+function riskLevel(sev,bs){
+  if(sev==='A') return 'none';
+  const c=sev+bs;
+  return HIGH.has(c)?'high':ELEV.has(c)?'elevated':'low';
+}
+
+// Risk level → CSS class names (single source; used by hero badge and matrix cells)
+const LEVEL_CLS = {
+  high:     {badge:'rh', cell:'ch'},
+  elevated: {badge:'re', cell:'ce'},
+  low:      {badge:'rl', cell:'cl'},
+  none:     {badge:'rn', cell:'cn'}
+};
+const LEVEL_LBL = {
+  high:'High Risk', elevated:'Elevated Risk', low:'Low Risk', none:'No Implication to Safety'
+};
+
+// Barrier weight sum → score (PDF lookup table = Math.ceil(sum/2))
+function bScore(s){ return s===0 ? 0 : Math.ceil(s/2); }
+
+const SORD = ['X','S','M','I','E','A'];
+
+function suggestSev(ac, area){
+  const allowed = new Set(AREA_SEV[area] || SORD);
+  const base = AC[ac]?.base || 'M';
+  for(let i=SORD.indexOf(base); i<SORD.length; i++){
+    if(allowed.has(SORD[i])) return SORD[i];
+  }
+  return (AREA_SEV[area] || SORD)[0];
+}
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+
+let S = {};
+function reset(){ S = {step:1,area:'',ac:'',sev:'',evtNum:'',statuses:{},wsum:0,bs:0,code:''}; }
+reset();
+
+// ── DOM CACHE ────────────────────────────────────────────────────────────────
+
+const CARDS = [1,2,3,4].map(i=>document.getElementById('s'+i));
+const PROGS = [1,2,3,4].map(i=>document.getElementById('pr'+i));
+
+function goTo(n){
+  CARDS.forEach((c,i)=>c.classList.toggle('active', i+1===n));
+  PROGS.forEach((p,i)=>{ p.className = 'ps'+(i+1===n?' active':i+1<n?' done':''); });
+  S.step = n;
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── INIT: populate selects from data ─────────────────────────────────────────
+
+(function initSelects(){
+  const kra = document.getElementById('key-risk');
+  Object.entries(AREA_LBL).forEach(([v,l])=>{ kra.innerHTML+=`<option value="${v}">${l}</option>`; });
+
+  const acat = document.getElementById('aircraft-cat');
+  Object.entries(AC).forEach(([v,info])=>{ acat.innerHTML+=`<option value="${v}">${info.lbl}</option>`; });
+})();
+
+// ── INIT: build matrix once ───────────────────────────────────────────────────
+
+const MX_CELLS = {};
+let currentHighlight = null;
+
+(function initMatrix(){
+  const tbl = document.getElementById('r-mx');
+  let h = '<thead><tr><th class="sc">Sev \\ Score</th>';
+  for(let c=9;c>=0;c--) h+=`<th>${c}</th>`;
+  h+='</tr></thead>';
+  tbl.innerHTML = h;
+  const tb = document.createElement('tbody');
+  ['X','S','M','I','E'].forEach(sv=>{
+    const tr = document.createElement('tr');
+    let r = `<td class="sc">${sv}</td>`;
+    for(let bs=9;bs>=0;bs--){
+      r+=`<td class="${LEVEL_CLS[riskLevel(sv,bs)].cell}" data-k="${sv}${bs}">${sv}${bs}</td>`;
+    }
+    tr.innerHTML = r;
+    tb.appendChild(tr);
+    // Cache cell references after innerHTML sets the DOM
+    tr.querySelectorAll('td[data-k]').forEach(td=>{ MX_CELLS[td.dataset.k]=td; });
+  });
+  const ar = document.createElement('tr');
+  ar.innerHTML = '<td class="sc">A</td><td colspan="10" class="cn">No Implication to Safety</td>';
+  tb.appendChild(ar);
+  tbl.appendChild(tb);
+})();
+
+function highlightMatrix(sev, bs){
+  if(currentHighlight) currentHighlight.classList.remove('cx');
+  currentHighlight = MX_CELLS[sev+bs] || null;
+  if(currentHighlight) currentHighlight.classList.add('cx');
+}
+
+// ── STEP 1 ───────────────────────────────────────────────────────────────────
+
+document.getElementById('btn1').onclick = ()=>{
+  const area = document.getElementById('key-risk').value;
+  const ac   = document.getElementById('aircraft-cat').value;
+  if(!area||!ac){ alert('Please select both a Key Risk Area and an Aircraft Category.'); return; }
+  S.area=area; S.ac=ac; S.evtNum=document.getElementById('evt-num').value.trim();
+  buildStep2(); goTo(2);
+};
+
+document.getElementById('btn-rtl').onclick = ()=>{
+  const ta = document.getElementById('occ-desc');
+  ta.dir = ta.dir==='rtl'?'ltr':'rtl';
+};
+
+function buildStep2(){
+  const {area,ac} = S;
+  const sug = suggestSev(ac, area);
+  const allowed = AREA_SEV[area] || SORD;
+
+  document.getElementById('sev-sug').innerHTML =
+    `Suggested severity for <strong>${AREA_LBL[area]}</strong> involving a <strong>${AC[ac].lbl}</strong>: `+
+    `<strong>${sug} — ${SEV[sug].short}</strong>. Override below if circumstances warrant.`;
+
+  const sel = document.getElementById('sev-sel');
+  sel.innerHTML = '';
+  allowed.forEach(s=>{
+    const o = document.createElement('option');
+    o.value=s; o.textContent=SEV[s].label;
+    if(s===sug) o.selected=true;
+    sel.appendChild(o);
+  });
+  updateSevDesc();
+  sel.onchange = updateSevDesc;
+}
+
+function updateSevDesc(){
+  const s = document.getElementById('sev-sel').value;
+  if(s) document.getElementById('sev-desc').textContent = SEV[s].desc;
+}
+
+document.getElementById('back2').onclick = ()=>goTo(1);
+document.getElementById('btn2').onclick  = ()=>{
+  S.sev = document.getElementById('sev-sel').value;
+  buildStep3(); goTo(3);
+};
+
+// ── STEP 3 ───────────────────────────────────────────────────────────────────
+
+function buildStep3(){
+  const isLow = LOW_ENERGY.has(S.area);
+  const form  = document.getElementById('barriers-form');
+  form.innerHTML = '';
+  BARRIERS.forEach(b=>{
+    const fna  = b.lo && !isLow;
+    const wrap = document.createElement('div');
+    wrap.className = 'b-item'+(fna?' na-forced':'');
+    const sel  = document.createElement('select');
+    sel.className='b-sel'; sel.dataset.id=b.id;
+    BSTATUS.forEach(opt=>{
+      const o=document.createElement('option');
+      o.value=opt.v; o.textContent=opt.l;
+      if(fna && opt.v==='na') o.selected=true;
+      sel.appendChild(o);
+    });
+    if(fna) sel.disabled=true;
+    wrap.innerHTML=`<div class="b-num">${b.id}</div><div class="b-info"><div class="b-name">${b.n}</div><div class="b-meta">Weight: ${b.w} · ${b.d}</div></div>`;
+    wrap.appendChild(sel);
+    form.appendChild(wrap);
+  });
+}
+
+document.getElementById('back3').onclick = ()=>goTo(2);
+document.getElementById('back4').onclick  = ()=>goTo(3);
+document.getElementById('btn3').onclick  = ()=>{
+  let sum=0; const st={};
+  document.querySelectorAll('.b-sel').forEach(sel=>{
+    const id=+sel.dataset.id, val=sel.value;
+    st[id]=val;
+    if(isCountedStatus(val)) sum += BARRIERS_MAP[id].w;
+  });
+  S.statuses=st; S.wsum=sum; S.bs=bScore(sum); S.code=S.sev+S.bs;
+  buildResults(); goTo(4);
+};
+
+// ── STEP 4: RESULTS ───────────────────────────────────────────────────────────
+
+function buildResults(){
+  const {sev,bs,wsum,code,statuses,area} = S;
+  const level = riskLevel(sev, bs);
+  const nv    = numVal(sev, bs);
+  const cls   = LEVEL_CLS[level];
+
+  document.getElementById('r-hero').innerHTML =
+    (S.evtNum?`<div style="font-size:.82rem;opacity:.65;margin-bottom:8px;letter-spacing:1px;">EVENT · ${S.evtNum}</div>`:'') +
+    `<div class="lbl">ERCS Score</div>`+
+    `<div class="ercs-code">${code}</div>`+
+    `<div class="rbadge ${cls.badge}">${LEVEL_LBL[level]}</div>`+
+    `<div class="nval">Numerical Equivalent: ${nv!==undefined?nv:'N/A'}</div>`;
+
+  document.getElementById('r-kpi').innerHTML =
+    `<div class="kpi"><div class="k-lbl">Severity</div><div class="k-val">${sev}</div><div class="k-sub">${SEV[sev].short}</div></div>`+
+    `<div class="kpi"><div class="k-lbl">Barrier Score</div><div class="k-val">${bs}</div><div class="k-sub">Weight sum: ${wsum}</div></div>`+
+    `<div class="kpi"><div class="k-lbl">Key Risk Area</div><div class="k-val" style="font-size:1rem">${AREA_LBL[area]||area}</div></div>`;
+
+  const tbody = document.getElementById('r-tbody');
+  tbody.innerHTML = '';
+  BARRIERS.forEach(b=>{
+    const val     = statuses[b.id]||'na';
+    const counted = isCountedStatus(val);
+    const tr      = document.createElement('tr');
+    tr.innerHTML  =
+      `<td style="color:var(--blue-dark);font-weight:700">${b.id}</td>`+
+      `<td>${b.n}</td>`+
+      `<td><span class="${counted?'tok':'tno'}">${BSTATUS_MAP[val]?.l||val}</span></td>`+
+      `<td style="text-align:right;font-weight:600">${counted?b.w:0}</td>`;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('r-tfoot').innerHTML =
+    `<tr><td colspan="3">Weight Sum → Barrier Score (÷ 2, rounded up)</td>`+
+    `<td style="text-align:right">${wsum} → ${bs}</td></tr>`;
+
+  highlightMatrix(sev, bs);
+}
+
+// ── RESTART ───────────────────────────────────────────────────────────────────
+
+document.getElementById('btn-restart').onclick = ()=>{
+  document.getElementById('s1').querySelectorAll('select,textarea,input[type=text]').forEach(el=>el.value='');
+  document.getElementById('occ-desc').dir='ltr';
+  reset(); goTo(1);
+};
+</script>
+</body>
+</html>
